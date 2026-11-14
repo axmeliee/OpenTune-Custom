@@ -1598,6 +1598,7 @@ fun LocalPlaylistScreen(id: String, contentPadding: PaddingValues, actions: Song
             showDownload = false,
             privacy = playlist.privacy,
             onPrivacy = null,
+            newSongsFirstAvailable = !playlist.synced && playlist.spotifyId == null,
         )
     }
     if (moreOpen) LocalListMoreSheet(playlist, songs, actions,

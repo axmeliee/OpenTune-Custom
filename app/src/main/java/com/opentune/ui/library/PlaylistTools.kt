@@ -38,6 +38,7 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
 import com.opentune.ui.theme.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -68,6 +69,7 @@ import com.opentune.data.model.SearchResult
 import com.opentune.data.model.Song
 import com.opentune.data.model.artworkAt
 import com.opentune.data.model.ROW_ART_PX
+import com.opentune.data.settings.AppSettings
 import com.opentune.ui.components.Artwork
 import com.opentune.ui.components.FloatingCard
 import com.opentune.ui.components.FloatingDialog
@@ -379,12 +381,23 @@ fun ListTools(
     onPrivacy: (() -> Unit)? = null,
     /** False when the page's own button row already offers the download, as the hero pages' does. */
     showDownload: Boolean = true,
+    /** Only local playlists can choose their insertion order. */
+    newSongsFirstAvailable: Boolean = false,
 ) {
+    val librarySettings by AppSettings.library.collectAsState()
     androidx.compose.foundation.layout.FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (saved != null) ListHeart(saved, onSave)
         if (onPrivacy != null) com.opentune.ui.components.PrivacyButton(privacy, onPrivacy)
         if (onAddSongs != null) AddSongsButton(onAddSongs)
         if (showDownload && songs.isNotEmpty()) DownloadAllButton(songs, list = list)
         if (onShare != null) RoundToolButton(Icons.Rounded.Share, "Share", onShare)
+        if (onAddSongs != null && newSongsFirstAvailable) FilterChip(
+            selected = librarySettings.addNewSongsFirst,
+            onClick = { AppSettings.updateLibrary { it.copy(addNewSongsFirst = !it.addNewSongsFirst) } },
+            label = { Text("New songs first") },
+            leadingIcon = if (librarySettings.addNewSongsFirst) {
+                { Icon(Icons.Rounded.Check, null, Modifier.size(18.dp)) }
+            } else null,
+        )
     }
 }

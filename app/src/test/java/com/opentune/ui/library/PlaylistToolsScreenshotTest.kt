@@ -54,6 +54,7 @@ class PlaylistToolsScreenshotTest {
     @Before fun setUp() {
         val context = ApplicationProvider.getApplicationContext<android.app.Application>()
         AppSettings.init(context)
+        AppSettings.updateLibrary { it.copy(addNewSongsFirst = false) }
         // Glass now matches the account playlist page. Robolectric's software
         // screenshot canvas cannot draw RuntimeShader; exercise its reduced-blur layout.
         AppSettings.updateUi { it.copy(reduceBlur = true) }
@@ -200,6 +201,24 @@ class PlaylistToolsScreenshotTest {
     }
 
     @Test fun addSheet() = shoot("playlist/add") { AddSongsSheet(id, onDismiss = {}) }
+
+    @Test fun newSongsFirstButtonControlsInsertion() {
+        AppSettings.updateLibrary { it.copy(addNewSongsFirst = false) }
+        shoot("playlist/insertion-order") { LocalPlaylistScreen(id, PaddingValues(), SongActions(null, false, { _, _, _, _ -> }, {}, {}), onBack = {}) }
+        compose.onNodeWithText("New songs first").assertIsEnabled().performClick()
+        compose.runOnIdle {
+            LibraryStore.addToPlaylist(id, songs[2])
+            assertEquals(songs[2].videoId, LibraryStore.playlist(id)!!.songs.first().videoId)
+        }
+        compose.onNodeWithText("New songs first").performClick()
+        compose.runOnIdle { assertEquals(false, AppSettings.library.value.addNewSongsFirst) }
+    }
+
+    @Test fun newSongsFirstIsHiddenForOnlinePlaylist() {
+        id = LibraryStore.createPlaylist("Online", songs[0], com.opentune.data.model.PlaylistPrivacy.PRIVATE)
+        shoot("playlist/synced-insertion-order") { LocalPlaylistScreen(id, PaddingValues(), SongActions(null, false, { _, _, _, _ -> }, {}, {}), onBack = {}) }
+        compose.onNodeWithText("New songs first").assertDoesNotExist()
+    }
 
     @Test fun completedPlaylistCanOpenRemovalAndKeepItsDownloads() {
         Downloads.init(ApplicationProvider.getApplicationContext())

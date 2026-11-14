@@ -1,0 +1,12 @@
+{
+  "upstream_repository": "https://github.com/justshivv/Opentune",
+  "upstream_tag": "v1.1.0",
+  "upstream_commit": "0f6c5749b2af9640e8fa7284773d0b1e98f96f96",
+  "patch_sha256": "8f5028e37dcb2b82d5364cc9a73c3913b8dc50888ff3a8ac2a448bee7b7336ce",
+  "custom_tag": "v1.1.0-custom.1",
+  "application_id": "com.opentune.custom",
+  "version_code": 4701,
+  "lint_version": "9.3.3",
+  "automation_repository": "https://github.com/axmeliee/OpenTune-Custom",
+  "automation_commit": "bb395b5baa93f8451bc05209db8a5e7ad23629ae"
+}
