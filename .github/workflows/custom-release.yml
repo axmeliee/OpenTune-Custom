@@ -78,7 +78,7 @@ jobs:
       - uses: android-actions/setup-android@v3
         if: steps.plan.outputs.skip != 'true'
         with:
-          packages: platform-tools platforms;android-37.0 build-tools;36.0.0
+          packages: platform-tools platforms;android-37.0 build-tools;36.0.0 ndk;27.2.12479018 cmake;3.22.1
       - uses: gradle/actions/setup-gradle@v4
         if: steps.plan.outputs.skip != 'true'
       - name: Verify behavior and build signed universal APK
@@ -90,14 +90,15 @@ jobs:
           OPENTUNE_KEY_PASSWORD: ${{ secrets.OPENTUNE_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon -PuniversalOnly=true testDebugUnitTest \
+          ./gradlew --no-daemon -PuniversalOnly=true :core:testDebugUnitTest \
             --tests 'com.opentune.data.library.PlaylistInsertionTest' \
             --tests 'com.opentune.data.library.PlaylistSyncTest' \
             --tests 'com.opentune.data.SettingsDefaultsTest' \
-            --tests 'com.opentune.ui.library.PlaylistToolsScreenshotTest.newSongsFirst*' \
             --tests 'com.opentune.data.UpdateCheckTest' \
             --tests 'com.opentune.data.UpdaterCacheTest'
-          ./gradlew --no-daemon -PuniversalOnly=true assembleRelease
+          ./gradlew --no-daemon -PuniversalOnly=true :app:testDebugUnitTest \
+            --tests 'com.opentune.ui.library.PlaylistToolsScreenshotTest.newSongsFirst*'
+          ./gradlew --no-daemon -PuniversalOnly=true :app:assembleRelease
       - name: Verify APK metadata and original signing certificate
         if: steps.plan.outputs.skip != 'true'
         env:
@@ -154,6 +155,7 @@ jobs:
           name: custom-build-diagnostics
           path: |
             ${{ runner.temp }}/source/app/build/reports/tests/
+            ${{ runner.temp }}/source/core/build/reports/tests/
             plan.json
           if-no-files-found: ignore
           retention-days: 14

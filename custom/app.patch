@@ -1,8 +1,7 @@
-diff --git a/app/src/main/java/com/opentune/data/UpdateCheck.kt b/app/src/main/java/com/opentune/data/UpdateCheck.kt
-index 5b3cdfa..829c207 100644
---- a/app/src/main/java/com/opentune/data/UpdateCheck.kt
-+++ b/app/src/main/java/com/opentune/data/UpdateCheck.kt
-@@ -43,10 +43,11 @@ import okhttp3.Request
+diff --git a/core/src/main/java/com/opentune/data/UpdateCheck.kt b/core/src/main/java/com/opentune/data/UpdateCheck.kt
+--- a/core/src/main/java/com/opentune/data/UpdateCheck.kt
++++ b/core/src/main/java/com/opentune/data/UpdateCheck.kt
+@@ -43,10 +43,11 @@
   * such limit, and the APK's address is built from the release's file names.
   */
  object UpdateCheck {
@@ -18,7 +17,7 @@ index 5b3cdfa..829c207 100644
      /** How often the automatic check goes online, at most. */
      private const val AUTO_EVERY_MS = 6L * 60 * 60 * 1000
      /**
-@@ -55,8 +56,6 @@ object UpdateCheck {
+@@ -55,8 +56,6 @@
       * first one this phone happened to see.
       */
      private const val RECHECK_FOUND_MS = 20L * 60 * 1000
@@ -27,7 +26,7 @@ index 5b3cdfa..829c207 100644
      private val TAG_IN_URL = Regex("""/releases/tag/v?([0-9][0-9A-Za-z.\-]*)$""")
  
      /** One file attached to a release. */
-@@ -154,8 +153,8 @@ object UpdateCheck {
+@@ -154,8 +153,8 @@
       */
      internal fun fromPage(finalUrl: String, abis: List<String>): Release? {
          val version = TAG_IN_URL.find(finalUrl.substringBefore('?'))?.groupValues?.get(1) ?: return null
@@ -38,11 +37,10 @@ index 5b3cdfa..829c207 100644
          return Release(
              version = version,
              page = "$RELEASES_PAGE/tag/v$version",
-diff --git a/app/src/main/java/com/opentune/data/Updater.kt b/app/src/main/java/com/opentune/data/Updater.kt
-index 70f2c54..f7d3826 100644
---- a/app/src/main/java/com/opentune/data/Updater.kt
-+++ b/app/src/main/java/com/opentune/data/Updater.kt
-@@ -36,7 +36,7 @@ object Updater {
+diff --git a/core/src/main/java/com/opentune/data/Updater.kt b/core/src/main/java/com/opentune/data/Updater.kt
+--- a/core/src/main/java/com/opentune/data/Updater.kt
++++ b/core/src/main/java/com/opentune/data/Updater.kt
+@@ -35,7 +35,7 @@
          Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, "package:${context.packageName}".toUri())
  
      private fun dir(context: Context) = File(context.cacheDir, "updates")
@@ -51,11 +49,10 @@ index 70f2c54..f7d3826 100644
  
      /** The version an update APK's file name carries, like 0.5.0 in OpenTune-v0.5.0-arm64-v8a.apk. */
      internal fun versionOf(fileName: String): String? = VERSION_IN_NAME.find(fileName)?.groupValues?.get(1)
-diff --git a/app/src/main/java/com/opentune/data/library/LibraryStore.kt b/app/src/main/java/com/opentune/data/library/LibraryStore.kt
-index da2d535..7362757 100644
---- a/app/src/main/java/com/opentune/data/library/LibraryStore.kt
-+++ b/app/src/main/java/com/opentune/data/library/LibraryStore.kt
-@@ -8,6 +8,7 @@ import com.opentune.data.isYouTubeId
+diff --git a/core/src/main/java/com/opentune/data/library/LibraryStore.kt b/core/src/main/java/com/opentune/data/library/LibraryStore.kt
+--- a/core/src/main/java/com/opentune/data/library/LibraryStore.kt
++++ b/core/src/main/java/com/opentune/data/library/LibraryStore.kt
+@@ -8,6 +8,7 @@
  import com.opentune.data.model.LikeStatus
  import com.opentune.data.model.PlaylistPrivacy
  import com.opentune.data.model.Song
@@ -63,7 +60,7 @@ index da2d535..7362757 100644
  import java.io.File
  import java.util.UUID
  import kotlinx.coroutines.CoroutineScope
-@@ -243,7 +244,7 @@ object LibraryStore {
+@@ -303,7 +304,7 @@
          editPlaylist(id) { p ->
              val have = p.songs.mapTo(HashSet()) { it.videoId }
              added = songs.filter { have.add(it.videoId) }.map(SongRef::of)
@@ -72,11 +69,10 @@ index da2d535..7362757 100644
          }
          mirror(id) { remote -> PlaylistEdit(PlaylistEdit.Kind.ADD, id, remote, videoIds = added.map { it.videoId }.filter(::isYouTubeId)) }
      }
-diff --git a/app/src/main/java/com/opentune/data/settings/AppSettings.kt b/app/src/main/java/com/opentune/data/settings/AppSettings.kt
-index 9a72f6b..913b40b 100644
---- a/app/src/main/java/com/opentune/data/settings/AppSettings.kt
-+++ b/app/src/main/java/com/opentune/data/settings/AppSettings.kt
-@@ -467,6 +467,8 @@ enum class LyricsAlign(val label: String) {
+diff --git a/core/src/main/java/com/opentune/data/settings/AppSettings.kt b/core/src/main/java/com/opentune/data/settings/AppSettings.kt
+--- a/core/src/main/java/com/opentune/data/settings/AppSettings.kt
++++ b/core/src/main/java/com/opentune/data/settings/AppSettings.kt
+@@ -669,6 +669,8 @@
  
  @Serializable
  data class LibrarySettings(
@@ -86,30 +82,28 @@ index 9a72f6b..913b40b 100644
      val localFolder: String? = null,
      val filterNonMusic: Boolean = true,
 diff --git a/app/src/main/java/com/opentune/ui/library/LibraryHome.kt b/app/src/main/java/com/opentune/ui/library/LibraryHome.kt
-index 94fa4b1..620ab07 100644
 --- a/app/src/main/java/com/opentune/ui/library/LibraryHome.kt
 +++ b/app/src/main/java/com/opentune/ui/library/LibraryHome.kt
-@@ -693,6 +693,7 @@ fun LocalPlaylistScreen(id: String, contentPadding: PaddingValues, actions: Song
-             modifier = modifier,
+@@ -1598,6 +1598,7 @@
+             showDownload = false,
              privacy = playlist.privacy,
-             onPrivacy = if (online) ({ choosingPrivacy = true }) else null,
-+            newSongsFirstAvailable = !playlist.synced,
+             onPrivacy = null,
++            newSongsFirstAvailable = !playlist.synced && playlist.spotifyId == null,
          )
      }
-     // Where the playlist stands with YouTube Music, under its cover.
+     if (moreOpen) LocalListMoreSheet(playlist, songs, actions,
 diff --git a/app/src/main/java/com/opentune/ui/library/PlaylistTools.kt b/app/src/main/java/com/opentune/ui/library/PlaylistTools.kt
-index 3031692..cb8fecb 100644
 --- a/app/src/main/java/com/opentune/ui/library/PlaylistTools.kt
 +++ b/app/src/main/java/com/opentune/ui/library/PlaylistTools.kt
-@@ -38,6 +38,7 @@ import androidx.compose.material.icons.rounded.Close
+@@ -38,6 +38,7 @@
  import androidx.compose.material.icons.rounded.DeleteOutline
  import androidx.compose.material.icons.rounded.Search
  import androidx.compose.material3.CircularProgressIndicator
 +import androidx.compose.material3.FilterChip
- import androidx.compose.material3.Icon
+ import com.opentune.ui.theme.Icon
  import androidx.compose.material3.MaterialTheme
  import androidx.compose.material3.OutlinedTextField
-@@ -68,6 +69,7 @@ import com.opentune.data.model.SearchResult
+@@ -68,6 +69,7 @@
  import com.opentune.data.model.Song
  import com.opentune.data.model.artworkAt
  import com.opentune.data.model.ROW_ART_PX
@@ -117,19 +111,19 @@ index 3031692..cb8fecb 100644
  import com.opentune.ui.components.Artwork
  import com.opentune.ui.components.FloatingCard
  import com.opentune.ui.components.FloatingDialog
-@@ -349,12 +351,23 @@ fun ListTools(
-     /** For a playlist on the account's YouTube Music: who can see it, and changing that. */
-     privacy: com.opentune.data.model.PlaylistPrivacy? = null,
+@@ -379,12 +381,23 @@
      onPrivacy: (() -> Unit)? = null,
-+    /** Only playlists stored on this phone can choose their insertion order. */
-+    newSongsFirstAvailable: Boolean = privacy == null && onPrivacy == null,
+     /** False when the page's own button row already offers the download, as the hero pages' does. */
+     showDownload: Boolean = true,
++    /** Only local playlists can choose their insertion order. */
++    newSongsFirstAvailable: Boolean = false,
  ) {
 +    val librarySettings by AppSettings.library.collectAsState()
      androidx.compose.foundation.layout.FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(8.dp)) {
          if (saved != null) ListHeart(saved, onSave)
          if (onPrivacy != null) com.opentune.ui.components.PrivacyButton(privacy, onPrivacy)
          if (onAddSongs != null) AddSongsButton(onAddSongs)
-         if (songs.isNotEmpty()) DownloadAllButton(songs, list = list)
+         if (showDownload && songs.isNotEmpty()) DownloadAllButton(songs, list = list)
          if (onShare != null) RoundToolButton(Icons.Rounded.Share, "Share", onShare)
 +        if (onAddSongs != null && newSongsFirstAvailable) FilterChip(
 +            selected = librarySettings.addNewSongsFirst,
@@ -142,23 +136,21 @@ index 3031692..cb8fecb 100644
      }
  }
 diff --git a/app/src/main/java/com/opentune/ui/settings/SettingsLayout.kt b/app/src/main/java/com/opentune/ui/settings/SettingsLayout.kt
-index b31a1ea..0612ff2 100644
 --- a/app/src/main/java/com/opentune/ui/settings/SettingsLayout.kt
 +++ b/app/src/main/java/com/opentune/ui/settings/SettingsLayout.kt
-@@ -94,7 +94,7 @@ internal val SETTINGS_CATEGORIES = listOf(
-             "Downloads" to listOf("Downloaded songs", "Download quality", "Download on Wi-Fi only"),
-             "Local music" to listOf("Local music folder", "Filter non-music audio"),
+@@ -119,7 +119,7 @@
+         "library", "Home and Library", "Tabs, playlists and their covers, artist pages and what's hidden", Icons.Rounded.LibraryMusic,
+         listOf(
+             "Home and tabs" to listOf("Separate Explore tab", "Speed dial", "Streaks on Home", "Wide-screen layout"),
+-            "Playlists and songs" to listOf("Playlists in Library", "Full-screen playlist covers", "Import a playlist", "Swipe songs to queue them"),
++            "Playlists and songs" to listOf("Playlists in Library", "Full-screen playlist covers", "Add new songs to start", "Import a playlist", "Swipe songs to queue them"),
+             "Artist pages" to listOf("Artist signatures"),
              "New releases" to listOf("New-release alerts", "Followed artists"),
--            "Songs and lists" to listOf("Swipe songs to queue them", "Hide explicit content", "Import a playlist"),
-+            "Songs and lists" to listOf("Add new songs to start", "Swipe songs to queue them", "Hide explicit content", "Import a playlist"),
-         ),
-     ),
-     SettingsCategory(
+             "What's hidden" to listOf("Hide explicit content", "Hidden songs and artists"),
 diff --git a/app/src/main/java/com/opentune/ui/settings/SettingsScreen.kt b/app/src/main/java/com/opentune/ui/settings/SettingsScreen.kt
-index 2a97b9d..b7643cd 100644
 --- a/app/src/main/java/com/opentune/ui/settings/SettingsScreen.kt
 +++ b/app/src/main/java/com/opentune/ui/settings/SettingsScreen.kt
-@@ -1122,6 +1122,15 @@ private fun settingsSections(
+@@ -1528,6 +1528,15 @@
          Section(
              "Content",
              listOf(
@@ -175,21 +167,19 @@ index 2a97b9d..b7643cd 100644
                      ToggleRow(
                          "Hide explicit content",
 diff --git a/app/src/main/res/values/strings.xml b/app/src/main/res/values/strings.xml
-index f6a4dbb..120d3fc 100644
 --- a/app/src/main/res/values/strings.xml
 +++ b/app/src/main/res/values/strings.xml
 @@ -1,5 +1,5 @@
  <resources>
--    <string name="app_name">OpenTune</string>
-+    <string name="app_name">OpenTune Custom</string>
+-    <string name="app_name" translatable="false">OpenTune</string>
++    <string name="app_name" translatable="false">OpenTune Custom</string>
      <string name="widget_description">What\'s playing, with play, skip and like</string>
      <string name="widget_nothing_playing">Nothing playing</string>
      <string name="widget_open">Tap to open OpenTune</string>
-diff --git a/app/src/test/java/com/opentune/data/UpdateCheckTest.kt b/app/src/test/java/com/opentune/data/UpdateCheckTest.kt
-index efdda6f..fbaa425 100644
---- a/app/src/test/java/com/opentune/data/UpdateCheckTest.kt
-+++ b/app/src/test/java/com/opentune/data/UpdateCheckTest.kt
-@@ -16,6 +16,14 @@ class UpdateCheckTest {
+diff --git a/core/src/test/java/com/opentune/data/UpdateCheckTest.kt b/core/src/test/java/com/opentune/data/UpdateCheckTest.kt
+--- a/core/src/test/java/com/opentune/data/UpdateCheckTest.kt
++++ b/core/src/test/java/com/opentune/data/UpdateCheckTest.kt
+@@ -16,6 +16,14 @@
          assertFalse(UpdateCheck.isNewer("0.9", "1.0"))
      }
  
@@ -204,7 +194,7 @@ index efdda6f..fbaa425 100644
      private val release = Json.parseToJsonElement(
          """
          {"tag_name":"v0.3.0","html_url":"https://github.com/justshivv/Opentune/releases/tag/v0.3.0","body":"Notes",
-@@ -45,6 +53,10 @@ class UpdateCheckTest {
+@@ -45,6 +53,10 @@
          assertEquals("0.5.0", Updater.versionOf("OpenTune-v0.5.0-arm64-v8a.apk"))
          assertEquals("0.4.10", Updater.versionOf("OpenTune-v0.4.10-universal.apk"))
          assertEquals("1.2", Updater.versionOf("OpenTune-v1.2-x86_64.apk"))
@@ -215,7 +205,7 @@ index efdda6f..fbaa425 100644
          assertNull(Updater.versionOf("OpenTune-v0.5.0-arm64-v8a.apk.part"))
          assertNull(Updater.versionOf("notes.txt"))
      }
-@@ -60,14 +72,35 @@ class UpdateCheckTest {
+@@ -60,14 +72,35 @@
      }
  
      @Test fun readsTheLatestReleaseFromWhereTheReleasesPageLeads() {
@@ -241,7 +231,7 @@ index efdda6f..fbaa425 100644
          // No release yet: the page stays on the release list.
 -        assertNull(UpdateCheck.fromPage("https://github.com/justshivv/Opentune/releases", listOf("arm64-v8a")))
 +        assertNull(UpdateCheck.fromPage(UpdateCheck.RELEASES_PAGE, listOf("arm64-v8a")))
-+    }
+     }
 +
 +    @Test fun parsesCustomReleaseWithUniversalAssetOnly() {
 +        val page = "https://github.com/axmeliee/OpenTune-Custom/releases/tag/v0.4.18-custom.1"
@@ -257,13 +247,12 @@ index efdda6f..fbaa425 100644
 +        assertEquals(page, r.page)
 +        assertEquals(url, r.apk?.url)
 +        assertEquals("SHA256SUMS.txt", r.sums?.name)
-     }
++    }
  }
-diff --git a/app/src/test/java/com/opentune/data/UpdaterCacheTest.kt b/app/src/test/java/com/opentune/data/UpdaterCacheTest.kt
+diff --git a/core/src/test/java/com/opentune/data/UpdaterCacheTest.kt b/core/src/test/java/com/opentune/data/UpdaterCacheTest.kt
 new file mode 100644
-index 0000000..b2d0117
 --- /dev/null
-+++ b/app/src/test/java/com/opentune/data/UpdaterCacheTest.kt
++++ b/core/src/test/java/com/opentune/data/UpdaterCacheTest.kt
 @@ -0,0 +1,33 @@
 +package com.opentune.data
 +
@@ -298,11 +287,10 @@ index 0000000..b2d0117
 +        }
 +    }
 +}
-diff --git a/app/src/test/java/com/opentune/data/library/PlaylistInsertionTest.kt b/app/src/test/java/com/opentune/data/library/PlaylistInsertionTest.kt
+diff --git a/core/src/test/java/com/opentune/data/library/PlaylistInsertionTest.kt b/core/src/test/java/com/opentune/data/library/PlaylistInsertionTest.kt
 new file mode 100644
-index 0000000..5b38928
 --- /dev/null
-+++ b/app/src/test/java/com/opentune/data/library/PlaylistInsertionTest.kt
++++ b/core/src/test/java/com/opentune/data/library/PlaylistInsertionTest.kt
 @@ -0,0 +1,86 @@
 +package com.opentune.data.library
 +
@@ -391,18 +379,17 @@ index 0000000..5b38928
 +    }
 +}
 diff --git a/app/src/test/java/com/opentune/ui/library/PlaylistToolsScreenshotTest.kt b/app/src/test/java/com/opentune/ui/library/PlaylistToolsScreenshotTest.kt
-index da6d77c..ca0dadb 100644
 --- a/app/src/test/java/com/opentune/ui/library/PlaylistToolsScreenshotTest.kt
 +++ b/app/src/test/java/com/opentune/ui/library/PlaylistToolsScreenshotTest.kt
-@@ -46,6 +46,7 @@ class PlaylistToolsScreenshotTest {
+@@ -54,6 +54,7 @@
      @Before fun setUp() {
          val context = ApplicationProvider.getApplicationContext<android.app.Application>()
          AppSettings.init(context)
 +        AppSettings.updateLibrary { it.copy(addNewSongsFirst = false) }
-         LibraryStore.init(context)
-         id = LibraryStore.createPlaylist("Late nights")
-         LibraryStore.addAllToPlaylist(id, songs.take(2))
-@@ -56,6 +57,24 @@ class PlaylistToolsScreenshotTest {
+         // Glass now matches the account playlist page. Robolectric's software
+         // screenshot canvas cannot draw RuntimeShader; exercise its reduced-blur layout.
+         AppSettings.updateUi { it.copy(reduceBlur = true) }
+@@ -201,6 +202,24 @@
  
      @Test fun addSheet() = shoot("playlist/add") { AddSongsSheet(id, onDismiss = {}) }
  
@@ -418,8 +405,8 @@ index da6d77c..ca0dadb 100644
 +        compose.runOnIdle { assertEquals(false, AppSettings.library.value.addNewSongsFirst) }
 +    }
 +
-+    @Test fun newSongsFirstIsHiddenForSyncedPlaylistEvenWithoutPrivacy() {
-+        LibraryStore.link(id, "PLcustom-test", null)
++    @Test fun newSongsFirstIsHiddenForOnlinePlaylist() {
++        id = LibraryStore.createPlaylist("Online", songs[0], com.opentune.data.model.PlaylistPrivacy.PRIVATE)
 +        shoot("playlist/synced-insertion-order") { LocalPlaylistScreen(id, PaddingValues(), SongActions(null, false, { _, _, _, _ -> }, {}, {}), onBack = {}) }
 +        compose.onNodeWithText("New songs first").assertDoesNotExist()
 +    }
@@ -427,4 +414,3 @@ index da6d77c..ca0dadb 100644
      @Test fun completedPlaylistCanOpenRemovalAndKeepItsDownloads() {
          Downloads.init(ApplicationProvider.getApplicationContext())
          songs.forEach { song -> Downloads.put(song.videoId) { DownloadEntry(SongRef.of(song), DownloadState.DONE) } }
-
